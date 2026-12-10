@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 
-import { AppSidebar } from "@/components/_core/dashboard/app-sidebar";
+import { AppSidebar } from "@/components/_core/dashboard/layout/app-sidebar";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,

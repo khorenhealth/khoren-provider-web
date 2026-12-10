@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   ctaPrimaryClassName,
   ctaPrimaryStyle,
-} from "@/components/_core/landing-pages/shared/cta-button-styles";
+} from "@/components/_core/shared/cta-button-styles";
 
 export function AuthHeader() {
   return (

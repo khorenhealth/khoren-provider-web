@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, LogOut, Settings } from "lucide-react";
 
-import { sidebarNavItems } from "@/components/_core/dashboard/sidebar-nav";
+import { sidebarNavItems } from "@/components/_core/dashboard/layout/sidebar-nav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
