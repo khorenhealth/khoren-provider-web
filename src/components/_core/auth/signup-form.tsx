@@ -14,10 +14,11 @@ import { cn } from "@/lib/utils";
 
 export function SignupForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
 
   return (
-    <div className="w-full rounded-tl-3xl rounded-tr-3xl bg-white p-6 shadow-[0_12px_40px_rgba(11,105,201,0.1)] sm:p-8">
+    <div className="w-full">
       <h1 className="text-3xl font-bold tracking-tight text-healiu-dark-dark">
         Sign up
       </h1>
@@ -28,10 +29,10 @@ export function SignupForm() {
       <Button
         type="button"
         variant="outline"
-        className="mt-6 h-11 w-full gap-2 rounded-xl border-border bg-white text-healiu-dark-dark hover:bg-healiu-neutral-light"
+        className="mt-8 h-11 w-full gap-2 rounded-xl border-border bg-white text-healiu-dark-dark hover:bg-healiu-neutral-light"
       >
-        <GoogleIcon />
         Continue with Google
+        <GoogleIcon />
       </Button>
 
       <div className="relative my-6">
@@ -50,23 +51,17 @@ export function SignupForm() {
         }}
       >
         <FloatingField
-          id="name"
-          label="Your Name"
-          placeholder="John Markton"
-          autoComplete="name"
-        />
-        <FloatingField
           id="email"
           label="Email"
           type="email"
-          placeholder="Youremail@mail.com"
+          placeholder="Enter email"
           autoComplete="email"
         />
         <FloatingField
           id="password"
-          label="Password"
+          label="Create Password"
           type={showPassword ? "text" : "password"}
-          placeholder="••••••••••••"
+          placeholder="Enter password"
           autoComplete="new-password"
           trailing={
             <button
@@ -76,9 +71,34 @@ export function SignupForm() {
               className="absolute top-1/2 right-3 -translate-y-1/2 text-healiu-dark hover:text-healiu-dark-dark"
             >
               {showPassword ? (
-                <EyeOff className="size-4" />
-              ) : (
                 <Eye className="size-4" />
+              ) : (
+                <EyeOff className="size-4" />
+              )}
+            </button>
+          }
+        />
+        <FloatingField
+          id="confirm-password"
+          label="Confirm Password"
+          type={showConfirmPassword ? "text" : "password"}
+          placeholder="Enter password"
+          autoComplete="new-password"
+          trailing={
+            <button
+              type="button"
+              aria-label={
+                showConfirmPassword
+                  ? "Hide confirm password"
+                  : "Show confirm password"
+              }
+              onClick={() => setShowConfirmPassword((value) => !value)}
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-healiu-dark hover:text-healiu-dark-dark"
+            >
+              {showConfirmPassword ? (
+                <Eye className="size-4" />
+              ) : (
+                <EyeOff className="size-4" />
               )}
             </button>
           }
@@ -100,7 +120,7 @@ export function SignupForm() {
           style={ctaPrimaryStyle}
           disabled={!agreed}
         >
-          Sign up
+          Sign Up
         </Button>
       </form>
 

@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
+import {
+  AuthCaptionCard,
+  AuthImageFrame,
+} from "@/components/_core/auth/auth-image-panel";
 import { cn } from "@/lib/utils";
 
 const slides = [
@@ -44,65 +48,44 @@ export function SigninShowcase() {
   const slide = slides[active];
 
   return (
-    <div
-      className="h-full bg-healiu-blue-dark p-6 xl:p-8"
-      style={{
-        backgroundImage:
-          "linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px)",
-        backgroundSize: "48px 48px",
-      }}
-    >
-      <div className="relative h-full overflow-hidden bg-healiu-blue-light">
-        {slides.map((item, index) => (
-          <Image
-            key={item.image}
-            src={item.image}
-            alt={item.alt}
-            fill
-            priority={index === 0}
-            aria-hidden={index !== active}
-            className={cn(
-              "object-cover object-top transition-opacity duration-700",
-              index === active ? "opacity-100" : "opacity-0",
-            )}
-            sizes="50vw"
-          />
-        ))}
+    <AuthImageFrame>
+      {slides.map((item, index) => (
+        <Image
+          key={item.image}
+          src={item.image}
+          alt={item.alt}
+          fill
+          priority={index === 0}
+          aria-hidden={index !== active}
+          className={cn(
+            "object-cover object-top transition-opacity duration-700",
+            index === active ? "opacity-100" : "opacity-0",
+          )}
+          sizes="50vw"
+        />
+      ))}
 
-        <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-white/30 bg-healiu-dark-dark/35 p-5 text-white shadow-lg backdrop-blur-md">
-          <p className="text-xl font-semibold tracking-tight">{slide.title}</p>
-          <p className="mt-1.5 text-sm text-white/85">{slide.description}</p>
-
-          <div className="mt-5 flex items-end justify-between gap-4">
-            <div className="flex items-center gap-1.5">
-              {slides.map((item, index) => (
-                <button
-                  key={item.title}
-                  type="button"
-                  aria-label={`Show slide ${index + 1}`}
-                  onClick={() => setActive(index)}
-                  className={cn(
-                    "h-1 w-7 rounded-full transition-colors duration-500",
-                    index <= active ? "bg-healiu-green" : "bg-white/30",
-                  )}
-                />
-              ))}
-            </div>
-
-            {/* handshake.svg is peach in the file; masking lets it render in brand green like the design. */}
-            <span
-              aria-hidden
-              className="block h-12 w-[70px] shrink-0 bg-healiu-green"
-              style={{
-                maskImage: "url(/images/svgs/handshake.svg)",
-                maskSize: "contain",
-                maskRepeat: "no-repeat",
-                maskPosition: "center",
-              }}
+      <AuthCaptionCard
+        title={slide.title}
+        description={slide.description}
+        iconSrc="/images/svgs/handshake.svg"
+        iconClassName="h-12 w-[70px]"
+      >
+        <div className="flex items-center gap-1.5">
+          {slides.map((item, index) => (
+            <button
+              key={item.title}
+              type="button"
+              aria-label={`Show slide ${index + 1}`}
+              onClick={() => setActive(index)}
+              className={cn(
+                "h-1 w-7 rounded-full transition-colors duration-500",
+                index <= active ? "bg-healiu-green" : "bg-white/30",
+              )}
             />
-          </div>
+          ))}
         </div>
-      </div>
-    </div>
+      </AuthCaptionCard>
+    </AuthImageFrame>
   );
 }
