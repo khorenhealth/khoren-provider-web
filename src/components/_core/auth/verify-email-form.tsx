@@ -16,6 +16,7 @@ import {
 } from "@/components/_core/shared/cta-button-styles";
 import type { ChangeUnverifiedEmailResult } from "@/features/auth/use-change-unverified-email";
 import { useResendEmail } from "@/features/auth/use-resend-email";
+import { providerHomePath } from "@/features/auth/provider-status";
 import { useVerifyEmail } from "@/features/auth/use-verify-email";
 import { isApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
@@ -74,8 +75,8 @@ export function VerifyEmailForm({ email }: { email: string }) {
     setVerifyError(null);
 
     try {
-      await verifyEmail.mutateAsync({ email: activeEmail, code });
-      router.push("/dashboard");
+      const result = await verifyEmail.mutateAsync({ email: activeEmail, code });
+      router.push(providerHomePath(result.completed_steps));
     } catch (error) {
       setVerifyError(
         isApiError(error)

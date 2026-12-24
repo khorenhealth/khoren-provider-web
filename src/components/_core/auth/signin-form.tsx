@@ -11,6 +11,7 @@ import {
   ctaPrimaryClassName,
   ctaPrimaryStyle,
 } from "@/components/_core/shared/cta-button-styles";
+import { providerHomePath } from "@/features/auth/provider-status";
 import { unverifiedEmail, useSignIn } from "@/features/auth/use-sign-in";
 import { clearFieldError, splitApiErrors } from "@/lib/api/form-errors";
 import type { FieldErrors } from "@/lib/api/client";
@@ -35,8 +36,8 @@ export function SigninForm() {
     const password = String(formData.get("password") ?? "");
 
     try {
-      await signIn.mutateAsync({ email, password });
-      router.push("/dashboard");
+      const result = await signIn.mutateAsync({ email, password });
+      router.push(providerHomePath(result.completed_steps));
     } catch (error) {
       const pendingEmail = unverifiedEmail(error);
       if (pendingEmail) {

@@ -3,8 +3,14 @@ import { persist } from "zustand/middleware";
 
 export const AUTH_STORAGE_KEY = "provider.khoren.auth";
 
+export type UserType = "patient" | "provider" | "admin";
+
+export type ProviderStatus = "pending" | "approved" | "rejected";
+
 export type AuthUser = {
   id: number;
+  type: UserType | null;
+  status: ProviderStatus | null;
   name: string;
   email: string;
   email_verified_at: string | null;
@@ -21,6 +27,8 @@ type AuthState = {
   user: AuthUser | null;
   completed_steps: number[];
   setSession: (session: AuthSession) => void;
+  setUser: (user: AuthUser | null) => void;
+  setCompletedSteps: (completed_steps: number[]) => void;
   clearSession: () => void;
 };
 
@@ -53,7 +61,7 @@ function writePersistedAuth(session: PersistedAuth | null) {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       token: null,
       user: null,
       completed_steps: [],
@@ -65,6 +73,24 @@ export const useAuthStore = create<AuthState>()(
         };
         set(session);
         writePersistedAuth(session);
+      },
+      setUser: (user) => {
+        const current = get();
+        set({ user });
+        writePersistedAuth({
+          token: current.token,
+          user,
+          completed_steps: current.completed_steps,
+        });
+      },
+      setCompletedSteps: (completed_steps) => {
+        const current = get();
+        set({ completed_steps });
+        writePersistedAuth({
+          token: current.token,
+          user: current.user,
+          completed_steps,
+        });
       },
       clearSession: () => {
         set({ token: null, user: null, completed_steps: [] });

@@ -13,6 +13,7 @@ export type VerifyEmailInput = {
 export type VerifyEmailResult = {
   token: string;
   user: AuthUser;
+  completed_steps?: number[];
 };
 
 export function verifyEmail(input: VerifyEmailInput) {

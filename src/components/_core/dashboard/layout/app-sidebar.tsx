@@ -11,6 +11,7 @@ import { sidebarNavItems } from "@/components/_core/dashboard/layout/sidebar-nav
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useResolvedUser } from "@/components/_core/auth/auth-gate";
 import { useLogout } from "@/features/auth/use-logout";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,8 @@ export function AppSidebar({ className, onNavigate }: AppSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
+  const { approved, waitingForUser } = useResolvedUser();
+  const pagesLocked = waitingForUser || !approved;
   const logout = useLogout();
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const displayName = user?.name?.trim() || "Provider";
@@ -95,19 +98,15 @@ export function AppSidebar({ className, onNavigate }: AppSidebarProps) {
         {sidebarNavItems.map((item) => {
           const active = isNavActive(pathname, item.href);
           const Icon = item.icon;
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onNavigate}
-              className={cn(
-                "flex items-center gap-3 rounded-2xl px-3.5 py-3 text-[15px] font-medium transition-colors",
-                active
-                  ? "bg-[#042546]/55 text-white shadow-inner"
-                  : "text-white/95 hover:bg-white/10",
-              )}
-            >
+          const itemClassName = cn(
+            "flex items-center gap-3 rounded-2xl px-3.5 py-3 text-[15px] font-medium transition-colors",
+            active
+              ? "bg-[#042546]/55 text-white shadow-inner"
+              : "text-white/95 hover:bg-white/10",
+            pagesLocked && "pointer-events-none opacity-45",
+          );
+          const content = (
+            <>
               <span className="inline-flex size-5 shrink-0 items-center justify-center opacity-95 [&_svg]:size-5">
                 <Icon />
               </span>
@@ -117,6 +116,29 @@ export function AppSidebar({ className, onNavigate }: AppSidebarProps) {
                   {item.badge}
                 </Badge>
               ) : null}
+            </>
+          );
+
+          if (pagesLocked) {
+            return (
+              <span
+                key={item.href}
+                aria-disabled="true"
+                className={itemClassName}
+              >
+                {content}
+              </span>
+            );
+          }
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onNavigate}
+              className={itemClassName}
+            >
+              {content}
             </Link>
           );
         })}

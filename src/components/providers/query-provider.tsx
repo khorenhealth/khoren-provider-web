@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 
+import { AuthUserSync } from "@/components/_core/auth/auth-user-sync";
 import { useAuthStore } from "@/stores/auth";
 
 let browserQueryClient: QueryClient | undefined;
@@ -39,6 +40,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={getQueryClient()}>
+      <AuthUserSync />
       {children}
     </QueryClientProvider>
   );
