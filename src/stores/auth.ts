@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export const AUTH_STORAGE_KEY = "khoren.auth";
+export const AUTH_STORAGE_KEY = "provider.khoren.auth";
 
 export type AuthUser = {
   id: number;

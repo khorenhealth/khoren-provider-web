@@ -9,9 +9,10 @@ export type ResendEmailInput = {
 };
 
 export type ResendEmailResult = {
-  email: string;
-  expires_at: string;
-  resend_available_at: string;
+  email?: string;
+  expires_at?: string;
+  resend_available_at?: string;
+  message?: string;
 };
 
 export function resendEmail(input: ResendEmailInput) {

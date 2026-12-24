@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 
 import { FloatingField, GoogleIcon } from "@/components/_core/auth/auth-fields";
@@ -10,10 +11,49 @@ import {
   ctaPrimaryClassName,
   ctaPrimaryStyle,
 } from "@/components/_core/shared/cta-button-styles";
+import { unverifiedEmail, useSignIn } from "@/features/auth/use-sign-in";
+import { clearFieldError, splitApiErrors } from "@/lib/api/form-errors";
+import type { FieldErrors } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
+const knownErrorFields = ["email", "password"] as const;
+
 export function SigninForm() {
+  const router = useRouter();
+  const signIn = useSignIn();
   const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [serverErrors, setServerErrors] = useState<FieldErrors>({});
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFormError(null);
+    setServerErrors({});
+
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+
+    try {
+      await signIn.mutateAsync({ email, password });
+      router.push("/dashboard");
+    } catch (error) {
+      const pendingEmail = unverifiedEmail(error);
+      if (pendingEmail) {
+        const params = new URLSearchParams({ email: pendingEmail });
+        router.push(`/auth/verify-email?${params.toString()}`);
+        return;
+      }
+
+      const { fieldErrors, formError: nextFormError } = splitApiErrors(
+        error,
+        knownErrorFields,
+        "Could not sign you in. Check your connection and try again.",
+      );
+      setServerErrors(fieldErrors);
+      setFormError(nextFormError);
+    }
+  }
 
   return (
     <div className="w-full">
@@ -42,18 +82,18 @@ export function SigninForm() {
         </div>
       </div>
 
-      <form
-        className="space-y-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-        }}
-      >
+      <form className="space-y-5" onSubmit={handleSubmit}>
         <FloatingField
           id="email"
           label="Email"
           type="email"
           placeholder="Enter email"
           autoComplete="email"
+          required
+          error={serverErrors.email?.[0]}
+          onChange={() =>
+            setServerErrors((current) => clearFieldError(current, "email"))
+          }
         />
         <FloatingField
           id="password"
@@ -61,6 +101,11 @@ export function SigninForm() {
           type={showPassword ? "text" : "password"}
           placeholder="Enter password"
           autoComplete="current-password"
+          required
+          error={serverErrors.password?.[0]}
+          onChange={() =>
+            setServerErrors((current) => clearFieldError(current, "password"))
+          }
           trailing={
             <button
               type="button"
@@ -84,12 +129,19 @@ export function SigninForm() {
           Forgot Password?
         </Link>
 
+        {formError ? (
+          <p className="text-sm text-red-500" role="alert">
+            {formError}
+          </p>
+        ) : null}
+
         <Button
           type="submit"
           className={cn(ctaPrimaryClassName, "h-11 w-full rounded-xl")}
           style={ctaPrimaryStyle}
+          disabled={signIn.isPending}
         >
-          Sign In
+          {signIn.isPending ? "Signing in..." : "Sign In"}
         </Button>
       </form>
 

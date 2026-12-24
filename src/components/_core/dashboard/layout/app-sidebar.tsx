@@ -2,13 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { Bell, LogOut, Settings } from "lucide-react";
 
+import { LogoutConfirmDialog } from "@/components/_core/dashboard/layout/logout-confirm-dialog";
 import { sidebarNavItems } from "@/components/_core/dashboard/layout/sidebar-nav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useLogout } from "@/features/auth/use-logout";
+import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
 
 function isNavActive(pathname: string, href: string) {
@@ -25,6 +29,25 @@ type AppSidebarProps = {
 
 export function AppSidebar({ className, onNavigate }: AppSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const user = useAuthStore((state) => state.user);
+  const logout = useLogout();
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const displayName = user?.name?.trim() || "Provider";
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+
+  function handleLogout() {
+    logout.mutate(undefined, {
+      onSettled: () => {
+        router.replace("/auth/sign-in");
+      },
+    });
+  }
 
   return (
     <aside
@@ -114,12 +137,12 @@ export function AppSidebar({ className, onNavigate }: AppSidebarProps) {
               alt="Dr. Olumide Adeyemi"
             />
             <AvatarFallback className="bg-healiu-blue text-base font-semibold text-white">
-              OA
+              {initials || "P"}
             </AvatarFallback>
           </Avatar>
 
           <p className="text-[15px] leading-tight font-bold text-healiu-dark-dark">
-            Dr. Olumide Adeyemi
+            {displayName}
           </p>
           <p className="mt-1 text-sm text-healiu-dark">Physiotherapist</p>
 
@@ -138,12 +161,21 @@ export function AppSidebar({ className, onNavigate }: AppSidebarProps) {
               variant="outline"
               className="size-10 rounded-full border-[#F07167] bg-white text-[#E85A4F] shadow-sm hover:bg-white hover:text-[#D9483E]"
               aria-label="Log out"
+              disabled={logout.isPending}
+              onClick={() => setConfirmLogoutOpen(true)}
             >
               <LogOut className="size-[18px]" />
             </Button>
           </div>
         </div>
       </div>
+
+      <LogoutConfirmDialog
+        open={confirmLogoutOpen}
+        pending={logout.isPending}
+        onOpenChange={setConfirmLogoutOpen}
+        onConfirm={handleLogout}
+      />
     </aside>
   );
 }

@@ -27,20 +27,28 @@ export function GoogleIcon() {
 
 export function FloatingField({
   id,
+  name,
   label,
   type = "text",
   placeholder,
   autoComplete,
   trailing,
   error,
+  value,
+  onChange,
+  required,
 }: {
   id: string;
+  name?: string;
   label: string;
   type?: string;
   placeholder: string;
   autoComplete?: string;
   trailing?: ReactNode;
   error?: ReactNode;
+  value?: string;
+  onChange?: (value: string) => void;
+  required?: boolean;
 }) {
   const errorId = `${id}-error`;
 
@@ -58,10 +66,15 @@ export function FloatingField({
         </label>
         <input
           id={id}
-          name={id}
+          name={name ?? id}
           type={type}
           placeholder={placeholder}
           autoComplete={autoComplete}
+          required={required}
+          value={value}
+          onChange={
+            onChange ? (event) => onChange(event.target.value) : undefined
+          }
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(

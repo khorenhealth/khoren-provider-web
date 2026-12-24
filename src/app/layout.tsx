@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
+import { QueryProvider } from "@/components/providers/query-provider";
 import "./globals.css";
 
 const fontSans = Geist({
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <NextTopLoader color="#0B69C9" showSpinner={false} />
-        {children}
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );
