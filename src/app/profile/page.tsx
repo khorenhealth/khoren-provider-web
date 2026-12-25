@@ -1,5 +1,11 @@
+import { Suspense } from "react";
+
 import { ProfileSetup } from "@/components/_core/profile";
 
 export default function ProfilePage() {
-  return <ProfileSetup />;
+  return (
+    <Suspense>
+      <ProfileSetup />
+    </Suspense>
+  );
 }

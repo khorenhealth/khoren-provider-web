@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -17,20 +17,55 @@ import { ServicesExpertise } from "@/components/_core/profile/services-expertise
 import { AvailabilityScheduling } from "@/components/_core/profile/availability-scheduling";
 import { PaymentInformation } from "@/components/_core/profile/payment-information";
 import { ProfileReview } from "@/components/_core/profile/profile-review";
-import { DASHBOARD_PATH, SIGN_IN_PATH } from "@/features/auth/provider-status";
+import {
+  DASHBOARD_PATH,
+  PROFILE_PATH,
+  SIGN_IN_PATH,
+} from "@/features/auth/provider-status";
 import { useLogout } from "@/features/auth/use-logout";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
 
 const steps = [
-  { id: 1, title: "Personal Information" },
-  { id: 2, title: "Professional Information" },
-  { id: 3, title: "Professional Verification" },
-  { id: 4, title: "Services & Expertise" },
-  { id: 5, title: "Availability & Scheduling" },
-  { id: 6, title: "Payment Information" },
-  { id: 7, title: "Profile Review & Submission" },
+  { id: 1, title: "Personal Information", slug: "personal-information" },
+  { id: 2, title: "Professional Information", slug: "professional-information" },
+  { id: 3, title: "Professional Verification", slug: "professional-verification" },
+  { id: 4, title: "Services & Expertise", slug: "services-expertise" },
+  { id: 5, title: "Availability & Scheduling", slug: "availability-scheduling" },
+  { id: 6, title: "Payment Information", slug: "payment-information" },
+  { id: 7, title: "Profile Review & Submission", slug: "profile-review" },
 ] as const;
+
+function profileStepHref(step: number, editStep?: number) {
+  const lastSection = editStep ? steps.length : step;
+  const query: string[] = steps
+    .filter((item) => item.id <= lastSection)
+    .map((item) => item.slug);
+
+  if (editStep) {
+    query.push(`edit=${steps[editStep - 1].slug}`);
+  }
+
+  return `${PROFILE_PATH}?${query.join("&")}`;
+}
+
+function readProfileStep(searchParams: {
+  has: (name: string) => boolean;
+  get: (name: string) => string | null;
+}) {
+  const editSlug = searchParams.get("edit");
+  const editStep = steps.find((item) => item.slug === editSlug)?.id;
+  const reachedStep =
+    steps.reduce(
+      (current, item) => (searchParams.has(item.slug) ? item.id : current),
+      0,
+    ) || 1;
+
+  return {
+    step: editStep ?? reachedStep,
+    editingFromReview: Boolean(editStep),
+  };
+}
 
 type ProfileDraft = {
   name: string;
@@ -70,10 +105,10 @@ type ProfileDraft = {
 
 export function ProfileSetup() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const logout = useLogout();
   const accountName = useAuthStore((state) => state.user?.name) ?? "";
-  const [step, setStep] = useState(1);
-  const [editingFromReview, setEditingFromReview] = useState(false);
+  const { step, editingFromReview } = readProfileStep(searchParams);
   const [confirmed, setConfirmed] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [draft, setDraft] = useState<ProfileDraft>({
@@ -114,6 +149,28 @@ export function ProfileSetup() {
 
   const currentStep = steps[step - 1];
   const nameValue = draft.name || accountName;
+
+  useEffect(() => {
+    const expected = profileStepHref(
+      editingFromReview ? steps.length : step,
+      editingFromReview ? step : undefined,
+    );
+    const expectedQuery = expected.slice(expected.indexOf("?") + 1);
+    const currentQuery: string[] = steps
+      .filter((item) => searchParams.has(item.slug))
+      .map((item) => item.slug);
+    const editSlug = searchParams.get("edit");
+    if (editSlug) currentQuery.push(`edit=${editSlug}`);
+
+    if (currentQuery.join("&") !== expectedQuery) {
+      router.replace(expected, { scroll: false });
+    }
+  }, [editingFromReview, router, searchParams, step]);
+
+  function goToStep(nextStep: number, editStep?: number) {
+    setFormError(null);
+    router.push(profileStepHref(nextStep, editStep), { scroll: false });
+  }
 
   function update<K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -184,13 +241,12 @@ export function ProfileSetup() {
     }
 
     if (editingFromReview) {
-      setEditingFromReview(false);
-      setStep(steps.length);
+      goToStep(steps.length);
       return;
     }
 
     if (step < steps.length) {
-      setStep((current) => current + 1);
+      goToStep(step + 1);
       return;
     }
 
@@ -199,30 +255,24 @@ export function ProfileSetup() {
   }
 
   function handleEdit(nextStep: number) {
-    setFormError(null);
-    setEditingFromReview(true);
-    setStep(nextStep);
+    goToStep(steps.length, nextStep);
   }
 
   function handleStepBack() {
-    setFormError(null);
     if (editingFromReview) {
-      setEditingFromReview(false);
-      setStep(steps.length);
+      goToStep(steps.length);
       return;
     }
-    setStep((current) => current - 1);
+    goToStep(step - 1);
   }
 
   function handleHeaderBack() {
-    setFormError(null);
     if (editingFromReview) {
-      setEditingFromReview(false);
-      setStep(steps.length);
+      goToStep(steps.length);
       return;
     }
     if (step > 1) {
-      setStep((current) => current - 1);
+      goToStep(step - 1);
       return;
     }
 
