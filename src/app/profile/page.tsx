@@ -1,4 +1,4 @@
-import { ProfileSetup } from "@/components/_core/profile/profile-setup";
+import { ProfileSetup } from "@/components/_core/profile";
 
 export default function ProfilePage() {
   return <ProfileSetup />;
